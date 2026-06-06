@@ -1,25 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="#6fb3a5"/>
-  <!-- Crown of Thorns starfish — many-armed spiky star -->
-  <g transform="translate(256 256)">
-    <!-- spines radiating out -->
-    <g stroke="#e7f3ef" stroke-width="6" stroke-linecap="round" opacity="0.85">
-      <line x1="0" y1="-150" x2="0" y2="-186"/>
-      <line x1="88" y1="-122" x2="110" y2="-152"/>
-      <line x1="143" y1="-46" x2="178" y2="-58"/>
-      <line x1="143" y1="46" x2="178" y2="58"/>
-      <line x1="88" y1="122" x2="110" y2="152"/>
-      <line x1="0" y1="150" x2="0" y2="186"/>
-      <line x1="-88" y1="122" x2="-110" y2="152"/>
-      <line x1="-143" y1="46" x2="-178" y2="58"/>
-      <line x1="-143" y1="-46" x2="-178" y2="-58"/>
-      <line x1="-88" y1="-122" x2="-110" y2="-152"/>
-    </g>
-    <!-- star body: 11-armed crown-of-thorns -->
-    <path fill="#fff2ea" stroke="#d98b6a" stroke-width="6" stroke-linejoin="round" d="
-      M0,-150 L26,-58 L120,-78 L52,-12 L143,46 L44,40 L70,138 L0,72 L-70,138 L-44,40 L-143,46 L-52,-12 L-120,-78 L-26,-58 Z"/>
-    <!-- central disc -->
-    <circle r="34" fill="#d98b6a"/>
-    <circle r="16" fill="#fff2ea"/>
+  <g fill="none" stroke="#2f6f63" stroke-width="18" stroke-linecap="round">
+    <path d="M64 360 Q160 300 256 360 T448 360"/>
+    <path d="M64 410 Q160 350 256 410 T448 410"/>
+  </g>
+  <g fill="#f5c66b">
+    <path d="M210 180 q-40 -10 -70 20 q30 30 70 20 l30 -20 z"/>
+    <circle cx="222" cy="195" r="6" fill="#16302a"/>
+    <path d="M240 200 l40 -15 l-10 30 z"/>
+  </g>
+  <g fill="#e57f7f">
+    <path d="M340 250 q-30 -8 -55 15 q25 22 55 12 l22 -14 z"/>
+    <circle cx="350" cy="262" r="5" fill="#16302a"/>
+  </g>
+  <g stroke="#2f6f63" stroke-width="6" fill="none">
+    <path d="M380 160 q-10 30 0 60 q10 -30 0 -60"/>
+    <path d="M400 150 q-10 35 0 70 q10 -35 0 -70"/>
+    <path d="M360 160 q-10 30 0 60 q10 -30 0 -60"/>
   </g>
 </svg>

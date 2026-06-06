@@ -2,7 +2,7 @@
 // Caches the app shell so it works fully offline.
 // Bump CACHE_VERSION whenever app files change so clients pick up updates.
 
-const CACHE_VERSION = "cots-v3";
+const CACHE_VERSION = "cots-v4";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const SHELL = [
   "./manifest.json",
   "./logo.png",
   "./icon.svg",
+  "./app-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

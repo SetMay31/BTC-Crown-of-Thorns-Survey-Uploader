@@ -10,16 +10,16 @@
   "theme_color": "#6fb3a5",
   "icons": [
     {
+      "src": "app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    },
-    {
-      "src": "logo.png",
-      "sizes": "1153x1015",
-      "type": "image/png",
-      "purpose": "any"
     }
   ]
 }
