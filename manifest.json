@@ -1,0 +1,25 @@
+{
+  "name": "Crown of Thorns Survey — Data Uploader",
+  "short_name": "COTS Survey",
+  "description": "Field data input for Black Turtle Conservation Crown of Thorns Starfish SCUBA surveys",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4faf8",
+  "theme_color": "#6fb3a5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "1153x1015",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
