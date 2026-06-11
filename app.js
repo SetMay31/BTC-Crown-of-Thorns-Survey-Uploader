@@ -470,21 +470,35 @@ function setupRegionField(form, m, onChange) {
 }
 
 // Number of surveyors → render that many first-name inputs.
+//
+// Editing the count is NON-DESTRUCTIVE: existing names are preserved for the
+// positions that remain (7→6 keeps the first 6; 5→6 keeps 5 + one blank box).
+// We never drop names while the count box is mid-edit (e.g. momentarily blank),
+// and only trim the trailing extras once a new number is committed (on change).
 function setupSurveyorNames(form, m, onChange) {
   const numInput = form.querySelector('[name="numberOfSurveyors"]');
   const namesWrap = form.querySelector(".surveyor-names");
   if (!numInput || !namesWrap) return;
+  if (!Array.isArray(m.surveyorNames)) m.surveyorNames = [];
+
+  // Clamped count, or null while the box is blank/invalid mid-edit.
+  function parseCount() {
+    const raw = parseInt(numInput.value, 10);
+    if (isNaN(raw)) return null;
+    return Math.max(0, Math.min(20, raw));
+  }
 
   function render() {
-    const n = Math.max(0, Math.min(20, parseInt(numInput.value, 10) || 0));
-    const names = m.surveyorNames.slice(0, n);
-    while (names.length < n) names.push("");
-    m.surveyorNames = names;
+    const n = parseCount();
+    // While blank, keep showing the boxes we already have (don't erase).
+    const visible = n == null ? m.surveyorNames.length : n;
+    // Grow the backing array if needed; never shrink here.
+    while (m.surveyorNames.length < visible) m.surveyorNames.push("");
 
     namesWrap.innerHTML = "";
-    if (n === 0) { namesWrap.classList.add("hidden"); return; }
+    if (visible === 0) { namesWrap.classList.add("hidden"); return; }
     namesWrap.classList.remove("hidden");
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < visible; i++) {
       const label = document.createElement("label");
       label.className = "surveyor-name-field";
       const span = document.createElement("span");
@@ -502,7 +516,18 @@ function setupSurveyorNames(form, m, onChange) {
       namesWrap.appendChild(label);
     }
   }
+
+  // Once a real number is committed, drop any trailing names beyond it.
+  function commitCount() {
+    const n = parseCount();
+    if (n == null) return;
+    if (m.surveyorNames.length > n) m.surveyorNames.length = n;
+    render();
+    if (onChange) onChange();
+  }
+
   numInput.addEventListener("input", () => { render(); if (onChange) onChange(); });
+  numInput.addEventListener("change", commitCount);
   render();
 }
 
@@ -540,9 +565,10 @@ function renderSetup() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const fd = new FormData(form);
+    const count = Math.max(0, Math.min(20, parseInt((fd.get("numberOfSurveyors") || "").toString(), 10) || 0));
     const meta = {
       numberOfSurveyors: (fd.get("numberOfSurveyors") || "").toString().trim(),
-      surveyorNames: m.surveyorNames.map((s) => (s || "").trim()),
+      surveyorNames: m.surveyorNames.slice(0, count).map((s) => (s || "").trim()),
       date: (fd.get("date") || "").toString(),
       diveSite: (fd.get("diveSite") || "").toString(),
       siteRegion: (fd.get("siteRegion") || "").toString(),
@@ -883,17 +909,21 @@ function buildCotsBody(cots, idx, onUpdate, onDelete, onSave) {
   }
   grid.appendChild(timeLabel);
 
-  // Depth Found (m) — forced to nearest 0.1 on blur
+  // Depth Found (m) — a decimal text field (so comma keyboards work); the
+  // comma is normalised to a point and the value is forced to nearest 0.1 on blur.
   grid.appendChild(field("Depth Found (m) *", () => {
     const inp = document.createElement("input");
-    inp.type = "number";
-    inp.step = "0.1";
-    inp.min = "0";
+    inp.type = "text";
     inp.inputMode = "decimal";
+    inp.autocomplete = "off";
     inp.placeholder = "e.g. 6.6";
     inp.value = cots.depthFound || "";
     inp.addEventListener("focus", () => setTimeout(() => inp.select(), 0));
-    inp.addEventListener("input", () => { cots.depthFound = inp.value; persist(); });
+    inp.addEventListener("input", () => {
+      // Store as point-decimal even while the field still shows a comma.
+      cots.depthFound = inp.value.replace(",", ".");
+      persist();
+    });
     inp.addEventListener("blur", () => {
       const v = roundTo1(inp.value);
       if (v !== null) { inp.value = v; cots.depthFound = v; persist(); }
@@ -1073,7 +1103,8 @@ function buildSubstrateField(cots, persist) {
 // Round a numeric string to nearest 0.1. Returns the formatted string, or
 // null for blank / non-numeric input. (6 → "6.0", 6.57 → "6.6", 6.54 → "6.5")
 function roundTo1(raw) {
-  const s = (raw || "").toString().trim();
+  // Accept comma decimals (some keyboards use ",") and normalise to a point.
+  const s = (raw || "").toString().trim().replace(",", ".");
   if (!s) return null;
   const n = parseFloat(s);
   if (isNaN(n)) return null;
@@ -1082,7 +1113,7 @@ function roundTo1(raw) {
 
 // Round a numeric string to the nearest whole number (>= 0). Blank/NaN → null.
 function roundToInt(raw) {
-  const s = (raw || "").toString().trim();
+  const s = (raw || "").toString().trim().replace(",", ".");
   if (!s) return null;
   const n = parseFloat(s);
   if (isNaN(n)) return null;
@@ -1391,7 +1422,11 @@ function reviewStatus() {
 
 function joinSurveyors(m) {
   // Periods between names to match the Sheet convention, e.g. "Seth. Tereza".
-  return (m.surveyorNames || []).map((s) => (s || "").trim()).filter(Boolean).join(". ");
+  // Defensively cap at the stated surveyor count so a stray trailing name can't
+  // leak in if the count box was edited without committing.
+  const count = parseInt(m.numberOfSurveyors, 10);
+  const names = Number.isFinite(count) ? (m.surveyorNames || []).slice(0, count) : (m.surveyorNames || []);
+  return names.map((s) => (s || "").trim()).filter(Boolean).join(". ");
 }
 
 // The shared survey-level columns common to every row.
